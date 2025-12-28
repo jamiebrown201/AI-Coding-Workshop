@@ -34,16 +34,24 @@ report_issue() {
 
 # Check 1: Hardcoded secrets
 echo "🔍 Checking for hardcoded secrets..."
-if grep -r -n "password\s*=\s*['\"]" --include="*.js" --include="*.ts" --include="*.jsx" --include="*.tsx" . 2>/dev/null | grep -v "hashed\|bcrypt\|placeholder"; then
+# Case-insensitive password check
+if grep -r -i -n "password\s*[:=]\s*['\"]" --include="*.js" --include="*.ts" --include="*.jsx" --include="*.tsx" . 2>/dev/null | grep -v "hashed\|bcrypt\|placeholder\|PLACEHOLDER\|process.env"; then
     report_issue "CRITICAL" "Hardcoded passwords found"
 fi
 
-if grep -r -n "api[_-]key\s*=\s*['\"]" --include="*.js" --include="*.ts" . 2>/dev/null | grep -v "process.env\|PLACEHOLDER"; then
+# API key check (both snake_case and camelCase)
+if grep -r -i -n "api[_-]\?key\s*[:=]\s*['\"]" --include="*.js" --include="*.ts" . 2>/dev/null | grep -v "process.env\|PLACEHOLDER\|placeholder\|YOUR_API_KEY"; then
     report_issue "CRITICAL" "Hardcoded API keys found"
 fi
 
-if grep -r -n "secret\s*=\s*['\"]" --include="*.js" --include="*.ts" . 2>/dev/null | grep -v "process.env\|PLACEHOLDER"; then
-    report_issue "CRITICAL" "Hardcoded secrets found"
+# Generic secrets
+if grep -r -i -n "\(secret\|token\)\s*[:=]\s*['\"][^'\"]\{8,\}['\"]" --include="*.js" --include="*.ts" . 2>/dev/null | grep -v "process.env\|PLACEHOLDER\|placeholder\|YOUR_"; then
+    report_issue "CRITICAL" "Hardcoded secrets/tokens found"
+fi
+
+# JWT secrets
+if grep -r -i -n "jwt[_-]\?secret\s*[:=]\s*['\"]" --include="*.js" --include="*.ts" . 2>/dev/null | grep -v "process.env\|PLACEHOLDER"; then
+    report_issue "CRITICAL" "Hardcoded JWT secrets found"
 fi
 
 # Check 2: SQL Injection potential
@@ -54,6 +62,16 @@ fi
 
 if grep -r -n "query.*+.*req\." --include="*.js" --include="*.ts" . 2>/dev/null; then
     report_issue "CRITICAL" "Potential SQL injection via string concatenation"
+fi
+
+# Check for raw query builders
+if grep -r -n "\.raw\s*(\s*\`.*\${" --include="*.js" --include="*.ts" . 2>/dev/null; then
+    report_issue "CRITICAL" "Potential SQL injection in raw query builder"
+fi
+
+# Check for unsanitized input in queries
+if grep -r -n "execute\|executeQuery.*req\.\(body\|query\|params\)" --include="*.js" --include="*.ts" . 2>/dev/null | grep -v "sanitize\|validate"; then
+    report_issue "HIGH" "Potential SQL injection - unsanitized user input in query"
 fi
 
 # Check 3: XSS vulnerabilities
@@ -74,6 +92,16 @@ fi
 
 if grep -r -n "Function(" --include="*.js" --include="*.ts" . 2>/dev/null; then
     report_issue "HIGH" "Function() constructor found - similar to eval()"
+fi
+
+# Check 4b: Command injection
+echo "🔍 Checking for command injection vulnerabilities..."
+if grep -r -n "exec\|spawn\|execSync.*req\.\(body\|query\|params\)" --include="*.js" --include="*.ts" . 2>/dev/null | grep -v "sanitize\|validate\|escape"; then
+    report_issue "CRITICAL" "Potential command injection - unsanitized user input in exec/spawn"
+fi
+
+if grep -r -n "child_process.*\`.*\${.*req\." --include="*.js" --include="*.ts" . 2>/dev/null; then
+    report_issue "CRITICAL" "Potential command injection via template strings"
 fi
 
 # Check 5: Insecure CORS

@@ -1,8 +1,8 @@
-# Dashboard Project Workspace
+# Editorial Dashboard - Full-Stack Feature Exercise
 
-This is your workspace for building the real-time engagement dashboard.
+A starter template for building a real-time editorial dashboard with engagement metrics.
 
-**Start from scratch!** There is no boilerplate provided. You'll build everything yourself with AI assistance.
+**Note:** This template provides basic structure and examples. You'll enhance it with AI assistance to implement real-time features, additional functionality, and your own design decisions.
 
 ---
 
@@ -19,20 +19,44 @@ Build a full-stack real-time engagement dashboard based on the requirements in [
 
 ## Getting Started
 
-This folder is empty on purpose. You decide:
+### Installation
 
-1. **Project structure** - How will you organize backend and frontend?
-2. **Tech stack** - What frameworks/libraries will you use?
-3. **Architecture** - How will components communicate?
+```bash
+npm install
+```
 
-**Use AI to help you:**
-- Plan the architecture
-- Set up the project structure
-- Generate boilerplate
-- Implement features
-- Debug issues
+### Running the Application
 
-**But remember:** You own the decisions. AI can suggest, but you choose.
+Start both the backend API and frontend dev server:
+
+```bash
+npm run dev
+```
+
+This will start:
+- Backend API server on `http://localhost:3002`
+- Frontend dev server on `http://localhost:3000`
+
+Alternatively, run them separately:
+
+```bash
+# Terminal 1 - Backend
+npm run dev:server
+
+# Terminal 2 - Frontend
+npm run dev:client
+```
+
+## What's Provided
+
+This starter includes:
+- Basic Express backend with mock API endpoints
+- React frontend with Vite
+- WebSocket setup (partially implemented)
+- Sample article metrics components
+- Basic styling
+
+**Your job:** Enhance and complete this implementation with AI assistance.
 
 ---
 
